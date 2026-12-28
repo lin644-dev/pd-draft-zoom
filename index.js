@@ -23,29 +23,36 @@ b.onclick=()=>{
  const val=(k,v)=>styles.getPropertyValue(k).trim()||v;
  host.style.setProperty("--paper",val("--tc-card",val("--sn-cream","#f5faff")));
  host.style.setProperty("--ink",val("--tc-ink",val("--sn-cocoa","#38485d")));
+ const bodyText=document.querySelector('#chat .mes[is_user="false"]:not(.smallSysMes) .mes_text p')||t;
+ host.style.setProperty('--draft-font',getComputedStyle(bodyText).fontFamily);
  root.innerHTML=`<style>
- :host{display:block;height:100%;color:var(--ink);background:var(--paper);font:16px system-ui}
- section{height:100%;display:flex;flex-direction:column}
- header{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #8884}
- strong{font-size:15px;flex:1}button{font:inherit;border:0;border-radius:12px;background:#8882;color:inherit;min-width:42px;height:40px;padding:0 10px}
- textarea{font:16px/1.75 system-ui;color:inherit;background:transparent;box-sizing:border-box;width:100%;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;resize:none;padding:14px;border:0;outline:none}
- nav,aside{display:flex;align-items:center;gap:4px;padding:3px 10px;border-bottom:1px solid #8883}
- nav button,aside button{font-size:14px;padding:0 7px;min-width:36px;background:transparent}
- button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.35}
- button:hover:not(:disabled),button:focus-visible{background:#8883}
- aside[hidden]{display:none}input{min-width:0;flex:1;border:1px solid #8885;border-radius:9px;padding:6px;background:transparent;color:inherit;font:16px system-ui}
- output,small{font-size:12px;margin-left:auto}section{overflow:auto}
- textarea{min-height:52px}textarea::selection{background:#ebbd66;color:#302311}
- @media(max-height:450px){button{height:32px}header{padding:3px 8px}}
- </style><section><header><strong>发送消息</strong><button aria-label="收起编辑">↙ 收起</button><button aria-label="发送消息">发送 ➤</button></header>
- <nav><button disabled>撤销</button><button disabled>重做</button><button>查找</button><button>复制</button><small role="status"></small></nav>
+ :host{display:block;height:100%;color:var(--ink);background:var(--paper);font:16px system-ui;--wash:color-mix(in srgb,var(--ink) 7%,transparent);--line:color-mix(in srgb,var(--ink) 13%,transparent);container-type:inline-size}
+ section{height:100%;display:flex;flex-direction:column;overflow:auto}
+ header,nav,aside{display:flex;align-items:center}
+ header{gap:5px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(115deg,var(--wash),transparent)}
+ strong{font-size:14px;letter-spacing:.08em;margin-right:6px}
+ nav{order:-1;margin-right:auto}
+ small,output{font:12px system-ui;font-variant-numeric:tabular-nums;opacity:.75;white-space:nowrap}
+ small{margin-inline:8px}
+ button{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;cursor:pointer;touch-action:manipulation;background:transparent;border:0;border-radius:12px;color:inherit;font:16px system-ui}
+ svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+ button:disabled{opacity:.26;cursor:default}
+ button:hover:not(:disabled),button:focus-visible,header:has(+aside:not([hidden])) nav button:nth-child(3),header>button{background:var(--wash)}
+ header>button:last-of-type{background:var(--ink);color:var(--paper);box-shadow:0 3px 8px var(--line)}
+ button:active{opacity:.65}
+ aside[hidden]{display:none}aside{padding:6px 10px;gap:3px;border-bottom:1px solid var(--line)}
+ input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--wash);color:inherit;font:16px system-ui}
+ textarea{font:16px/1.9 var(--draft-font,system-ui);color:inherit;background:transparent;box-sizing:border-box;width:100%;flex:1;min-height:52px;overflow:auto;overscroll-behavior:contain;resize:none;padding:clamp(14px,4cqw,26px);border:0;outline:none;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ @container(max-width:460px){strong{display:none}header{padding:8px;gap:3px}button{width:36px}small{margin-inline:3px}}
+ @container(max-width:340px){small{position:absolute;right:10px;bottom:4px;font-size:11px}section{padding-bottom:20px;box-sizing:border-box}button{width:34px}}
+ </style><section><header><button aria-label="收起编辑" title="收起编辑"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h6V4M20 14h-6v6M10 10 3 3m11 11 7 7"/></svg></button><button aria-label="发送消息" title="发送消息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg></button><nav><strong>草稿</strong><button aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2"/></svg></button><button aria-label="重做" title="重做"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0-6 6v2"/></svg></button><button aria-label="查找" title="查找"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg></button><button aria-label="复制" title="复制"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM15 6V3H4v12h2"/></svg></button><small role="status"></small></nav></header>
  <aside hidden><input placeholder="查找草稿" aria-label="查找草稿"><output></output><button aria-label="上一个">↑</button><button aria-label="下一个">↓</button><button aria-label="结束查找">×</button></aside>
  <textarea aria-label="长文编辑区"></textarea></section>`;
  const x=root.querySelector("textarea"),[back,send]=root.querySelectorAll("button"),v=window.visualViewport;
  x.value=t.value;
  const fit=()=>{
  const w=Math.min(720,(v?.width||innerWidth)-28),h=Math.min(680,(v?.height||innerHeight)*.72);
- dlg.style.cssText="all:initial!important;display:block!important;position:fixed!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:18px!important;box-shadow:0 8px 42px #0003!important;width:"+w+"px!important;height:"+h+"px!important;top:"+((v?.offsetTop||0)+((v?.height||innerHeight)-h)/2)+"px!important;left:"+((v?.offsetLeft||0)+((v?.width||innerWidth)-w)/2)+"px!important";
+ dlg.style.cssText="all:initial!important;display:block!important;position:fixed!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:21px!important;box-shadow:0 18px 60px #13243429,0 0 0 1px #8883!important;width:"+w+"px!important;height:"+h+"px!important;top:"+((v?.offsetTop||0)+((v?.height||innerHeight)-h)/2)+"px!important;left:"+((v?.offsetLeft||0)+((v?.width||innerWidth)-w)/2)+"px!important";
  };
  let last=t.value;
  const commit=()=>{if(t.value!==last||!t.isConnected){send.disabled=true;return false}
