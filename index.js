@@ -44,8 +44,8 @@ b.onclick=()=>{
  input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--wash);color:inherit;font:16px system-ui}
  textarea{font:16px/1.9 var(--draft-font,system-ui);color:inherit;background:transparent;box-sizing:border-box;width:100%;flex:1;min-height:52px;overflow:auto;overscroll-behavior:contain;resize:none;padding:clamp(14px,4cqw,26px);border:0;outline:none;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
  @container(max-width:460px){strong{display:none}header{padding:8px;gap:3px}button{width:36px}small{margin-inline:3px}}
- @container(max-width:340px){small{position:absolute;right:10px;bottom:4px;font-size:11px}section{padding-bottom:20px;box-sizing:border-box}button{width:34px}}
- </style><section><header><button aria-label="收起编辑" title="收起编辑"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h6V4M20 14h-6v6M10 10 3 3m11 11 7 7"/></svg></button><button aria-label="发送消息" title="发送消息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg></button><nav><strong>草稿</strong><button aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2"/></svg></button><button aria-label="重做" title="重做"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0-6 6v2"/></svg></button><button aria-label="查找" title="查找"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg></button><button aria-label="复制" title="复制"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM15 6V3H4v12h2"/></svg></button><small role="status"></small></nav></header>
+ @container(max-width:395px){small{position:absolute;right:10px;bottom:4px;font-size:11px}section{padding-bottom:20px;box-sizing:border-box}button{width:34px}}
+ </style><section><header><button aria-label="收起编辑" title="收起编辑"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h6V4M20 14h-6v6M10 10 3 3m11 11 7 7"/></svg></button><button aria-label="发送消息" title="发送消息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8zM11 13 21 3"/></svg></button><nav><strong>草稿</strong><button aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2"/></svg></button><button aria-label="重做" title="重做"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0-6 6v2"/></svg></button><button aria-label="查找" title="查找"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg></button><button aria-label="复制" title="复制"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM15 6V3H4v12h2"/></svg></button><button aria-label="重写" title="清空重写，可撤销"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17 4l3 3M9 15l1-4 9-9 3 3-9 9z"/></svg></button><small role="status"></small></nav></header>
  <aside hidden><input placeholder="查找草稿" aria-label="查找草稿"><output></output><button aria-label="上一个">↑</button><button aria-label="下一个">↓</button><button aria-label="结束查找">×</button></aside>
  <textarea aria-label="长文编辑区"></textarea></section>`;
  const x=root.querySelector("textarea"),[back,send]=root.querySelectorAll("button"),v=window.visualViewport;
@@ -57,12 +57,12 @@ b.onclick=()=>{
  let last=t.value;
  const commit=()=>{if(t.value!==last||!t.isConnected){send.disabled=true;return false}
  if(t.value!==x.value){last=t.value=x.value;t.dispatchEvent(new Event("input",{bubbles:true}))}return true};
- const [,,undo,redo,find,copy,prev,next,hide]=root.querySelectorAll('button');
+ const [,,undo,redo,find,copy,rewrite,prev,next,hide]=root.querySelectorAll('button');
  const bar=root.querySelector('aside'),query=root.querySelector('input'),count=root.querySelector('output'),status=root.querySelector('small');
  const snapshot=()=>[x.value,x.selectionStart,x.selectionEnd];
  let history=[snapshot()],index=0,hits=[],current=-1,composing=false;
  function refresh(){
-   undo.disabled=index===0;redo.disabled=index===history.length-1;
+   rewrite.disabled=!x.value;undo.disabled=index===0;redo.disabled=index===history.length-1;
    status.textContent=x.value.length+' 字';
    if(!bar.hidden)scan();
  }
@@ -108,6 +108,13 @@ b.onclick=()=>{
  find.onclick=()=>{bar.hidden=false;query.focus();query.select();scan()};
  hide.onclick=()=>{bar.hidden=true;x.focus({preventScroll:true})};
  query.oninput=scan;prev.onclick=()=>jump(-1);next.onclick=()=>jump(1);
+ rewrite.onclick=()=>{
+   if(composing||!x.value||!commit())return;
+   history[index]=snapshot();
+   bar.hidden=true;query.value='';
+   x.value='';x.focus({preventScroll:true});record();
+   status.textContent='可撤销';
+ };
  copy.onclick=async()=>{
    const selected=x.value.slice(x.selectionStart,x.selectionEnd);
    try{await navigator.clipboard.writeText(selected||x.value);status.textContent=selected?'已复制选区':'已复制全文'}
